@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK Pemilihan Tenda Camping - Metode TOPSIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="public/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="nav-blur text-white sticky top-0 z-50 shadow-lg border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+                    <i class="fa-solid fa-campground text-lg text-white"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    SPK Tenda Camp
+                </span>
+            </div>
+            <div class="flex space-x-2 sm:space-x-4 font-semibold text-sm">
+                <a href="index.html"
+                    class="px-3 py-2 rounded-lg bg-blue-600 text-white shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> <span>Penilaian</span>
+                </a>
+                <a href="dataset.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> <span>Dataset Tenda</span>
+                </a>
+                <a href="hasil.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> <span>Analisis Hasil</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 py-8 sm:py-12">
+        <!-- Header Banner -->
+        <div class="text-center mb-10">
+            <span
+                class="px-4 py-1.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 tracking-wide uppercase shadow-sm">
+                Sistem Pendukung Keputusan (Metode TOPSIS)
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-4 tracking-tight">
+                Tentukan Prioritas Kriteria Tenda Anda
+            </h1>
+            <p class="text-slate-600 mt-2 max-w-xl mx-auto text-sm sm:text-base">
+                Atur bobot prioritas kriteria (Skala 1 - 5). Kriteria <strong>Benefit</strong> mengutamakan nilai
+                terbesar, sedangkan kriteria <strong>Cost</strong> mengutamakan nilai terkecil/termurah.
+            </p>
+        </div>
+
+        <!-- Presets Card -->
+        <div class="glass-card p-6 mb-8 border-l-4 border-l-blue-600">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i> Pilih Preset Cepat Kebutuhan:
+                </h3>
+                <button type="button" onclick="resetForm()"
+                    class="text-xs text-slate-500 hover:text-rose-600 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Slider
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button type="button" onclick="applyPreset('budget')"
+                    class="preset-btn p-3 rounded-xl bg-white text-left shadow-xs">
+                    <div class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-wallet text-emerald-600 mr-2"></i>Budget Explorer</div>
+                    <div class="text-xs text-slate-500 mt-1">Harga paling murah, kriteria lain abaikan</div>
+                </button>
+                <button type="button" onclick="applyPreset('ultralight')"
+                    class="preset-btn p-3 rounded-xl bg-white text-left shadow-xs">
+                    <div class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-feather-pointed text-amber-600 mr-2"></i>Ultralight</div>
+                    <div class="text-xs text-slate-500 mt-1">Utamakan berat ringan (Point 5)</div>
+                </button>
+                <button type="button" onclick="applyPreset('family')"
+                    class="preset-btn p-3 rounded-xl bg-white text-left shadow-xs">
+                    <div class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-people-group text-blue-600 mr-2"></i>Family Camp</div>
+                    <div class="text-xs text-slate-500 mt-1">Utamakan kapasitas luas (Point 5)</div>
+                </button>
+                <button type="button" onclick="applyPreset('extreme')"
+                    class="preset-btn p-3 rounded-xl bg-white text-left shadow-xs">
+                    <div class="font-bold text-slate-800 text-sm flex items-center"><i class="fa-solid fa-cloud-showers-heavy text-cyan-600 mr-2"></i>Badai Extreme</div>
+                    <div class="text-xs text-slate-500 mt-1">Utamakan waterproof tinggi (Point 5)</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Weight Form -->
+        <form id="weight-form" action="hasil.html" method="GET" onsubmit="return validateForm()"
+            class="glass-card p-6 sm:p-8 space-y-6">
+            <div class="border-b border-slate-200 pb-4 mb-6 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-slate-800">Slider Prioritas 9 Kriteria</h2>
+                <span class="text-xs text-slate-500 font-medium">1 = Kurang Penting, 5 = Diprioritaskan</span>
+            </div>
+
+            <div class="space-y-5">
+                <!-- C1: Harga -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Harga (C1)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Cost (Prioritas Termurah)</span>
+                        </label>
+                        <span id="v1"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w1" name="w1" min="1" max="5" value="3"
+                        oninput="updateBadge(1, this.value)" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 (Abaikan harga)</span>
+                        <span>5 (Prioritas: Cari Harga TERMURAH)</span>
+                    </div>
+                </div>
+
+                <!-- C2: Kapasitas -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Kapasitas (C2)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Prioritas Terbesar)</span>
+                        </label>
+                        <span id="v2"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w2" name="w2" min="1" max="5" value="3"
+                        oninput="updateBadge(2, this.value)" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 (Abaikan kapasitas)</span>
+                        <span>5 (Prioritas: Cari Kapasitas TERBESAR)</span>
+                    </div>
+                </div>
+
+                <!-- C3: Waterproof -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Waterproof (C3)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Prioritas Tertinggi)</span>
+                        </label>
+                        <span id="v3"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w3" name="w3" min="1" max="5" value="3"
+                        oninput="updateBadge(3, this.value)" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 (Abaikan waterproof)</span>
+                        <span>5 (Prioritas: Cari Tahan Air TERTINGGI)</span>
+                    </div>
+                </div>
+
+                <!-- C4: Berat -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Berat (C4)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Cost (Prioritas Ter-ringan)</span>
+                        </label>
+                        <span id="v4"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w4" name="w4" min="1" max="5" value="3"
+                        oninput="updateBadge(4, this.value)" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 (Abaikan berat)</span>
+                        <span>5 (Prioritas: Cari Berat TER-RINGAN)</span>
+                    </div>
+                </div>
+
+                <!-- C5: Layer -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Layer (C5)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Double Layer)</span>
+                        </label>
+                        <span id="v5"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w5" name="w5" min="1" max="5" value="3"
+                        oninput="updateBadge(5, this.value)" class="w-full">
+                </div>
+
+                <!-- C6: Ukuran Tenda -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Ukuran Tenda (C6)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Prioritas Terluas)</span>
+                        </label>
+                        <span id="v6"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w6" name="w6" min="1" max="5" value="3"
+                        oninput="updateBadge(6, this.value)" class="w-full">
+                </div>
+
+                <!-- C7: Packing Size -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Packing Size (C7)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-700">Cost (Prioritas Ter-ringkas)</span>
+                        </label>
+                        <span id="v7"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w7" name="w7" min="1" max="5" value="3"
+                        oninput="updateBadge(7, this.value)" class="w-full">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1">
+                        <span>1 (Abaikan packing)</span>
+                        <span>5 (Prioritas: Cari Packing TER-RINGKAS)</span>
+                    </div>
+                </div>
+
+                <!-- C8: Material Frame -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Material Frame (C8)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Alloy/Steel)</span>
+                        </label>
+                        <span id="v8"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w8" name="w8" min="1" max="5" value="3"
+                        oninput="updateBadge(8, this.value)" class="w-full">
+                </div>
+
+                <!-- C9: Material Flysheet -->
+                <div class="p-4 bg-slate-50/80 rounded-xl border border-slate-200/80 hover:border-blue-300 transition">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <span>Material Flysheet (C9)</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-700">Benefit (Kualitas Tinggi)</span>
+                        </label>
+                        <span id="v9"
+                            class="w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs">-</span>
+                    </div>
+                    <input type="range" id="input_w9" name="w9" min="1" max="5" value="3"
+                        oninput="updateBadge(9, this.value)" class="w-full">
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-slate-200">
+                <button type="submit"
+                    class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition flex items-center justify-center gap-2 text-base">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Hitung Rekomendasi SPK</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs">
+            <p>&copy; SPK Pemilihan Tenda Camping Dome - 9 Kriteria SPK. Run 100% Client-Side Local.</p>
+        </div>
+    </footer>
+
+    <script>
+        const touchedState = {};
+        const PRESETS = {
+            budget: [5, 1, 1, 1, 1, 1, 1, 1, 1],
+            ultralight: [3, 2, 4, 5, 2, 3, 5, 4, 3],
+            family: [3, 5, 4, 2, 2, 5, 2, 3, 3],
+            extreme: [2, 3, 5, 3, 2, 3, 4, 5, 5]
+        };
+
+        function updateBadge(num, val) {
+            touchedState[num] = true;
+            const badge = document.getElementById('v' + num);
+            if (badge) {
+                badge.innerText = val;
+                badge.className = 'w-8 h-8 rounded-lg bg-blue-600 text-white font-extrabold flex items-center justify-center text-sm shadow-xs';
+            }
+        }
+
+        function applyPreset(name) {
+            const vals = PRESETS[name];
+            if (!vals) return;
+            for (let i = 1; i <= 9; i++) {
+                const el = document.getElementById('input_w' + i);
+                if (el) {
+                    el.value = vals[i - 1];
+                    updateBadge(i, vals[i - 1]);
+                }
+            }
+        }
+
+        function resetForm() {
+            for (let i = 1; i <= 9; i++) {
+                const el = document.getElementById('input_w' + i);
+                const badge = document.getElementById('v' + i);
+                if (el && badge) {
+                    el.value = 3;
+                    badge.innerText = '-';
+                    badge.className = 'w-8 h-8 rounded-lg bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center text-sm shadow-xs';
+                }
+                touchedState[i] = false;
+            }
+        }
+
+        function validateForm() {
+            for (let i = 1; i <= 9; i++) {
+                const el = document.getElementById('input_w' + i);
+                const badge = document.getElementById('v' + i);
+                if (el && badge && badge.innerText === '-') {
+                    updateBadge(i, el.value);
+                }
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            resetForm();
+        });
+    </script>
+</body>
+
+</html>

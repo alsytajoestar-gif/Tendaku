@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Hasil SPK - Metode TOPSIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="public/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="public/js/dataset.js"></script>
+    <script src="public/js/spk.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="nav-blur text-white sticky top-0 z-50 shadow-lg border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+                    <i class="fa-solid fa-campground text-lg text-white"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    SPK Tenda Camp
+                </span>
+            </div>
+            <div class="flex space-x-2 sm:space-x-4 font-semibold text-sm">
+                <a href="index.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> <span>Penilaian</span>
+                </a>
+                <a href="dataset.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> <span>Dataset Tenda</span>
+                </a>
+                <a href="hasil.html"
+                    class="px-3 py-2 rounded-lg bg-blue-600 text-white shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> <span>Analisis Hasil</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 py-8">
+        <!-- Empty State Container -->
+        <div id="empty-state"
+            class="hidden glass-card p-10 text-center max-w-2xl mx-auto my-12 border-l-4 border-l-amber-500">
+            <div
+                class="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-sm">
+                <i class="fa-solid fa-calculator-simple"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Belum Ada Data Analisis</h2>
+            <p class="text-slate-600 text-sm mb-8 leading-relaxed">
+                Anda belum menentukan prioritas kriteria tenda. Silakan isi slider penilaian pada halaman utama terlebih
+                dahulu untuk mendapatkan analisis perhitungan rekomendasi tenda terbaik.
+            </p>
+            <a href="index.html"
+                class="inline-flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition text-sm sm:text-base">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Mulai Atur Bobot Penilaian</span>
+            </a>
+        </div>
+
+        <!-- Main Content Area -->
+        <div id="content-area">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <span
+                        class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 uppercase tracking-wide">
+                        Hasil Rekomendasi Terkalkulasi (9 Kriteria)
+                    </span>
+                    <h1 class="text-3xl font-extrabold text-slate-900 mt-2 tracking-tight">
+                        Analisis Peringkat SPK Tenda Camping
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">
+                        Metode: <strong class="text-indigo-600">TOPSIS (Technique for Order of Preference by Similarity
+                            to Ideal Solution)</strong>.
+                    </p>
+                </div>
+                <a href="index.html"
+                    class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> <span>Ubah Bobot Kriteria</span>
+                </a>
+            </div>
+
+            <!-- Bobot Parameter Badge List -->
+            <div class="glass-card p-4 mb-8 bg-slate-900 text-white border-none shadow-xl">
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Bobot 9 Kriteria Terpasang:
+                </div>
+                <div id="weight-badges" class="flex flex-wrap gap-2 text-xs">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- TOP 3 Podium Section -->
+            <div class="mb-10">
+                <h2 class="text-xl font-black text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500"></i> Rekomendasi 3 Tenda Terbaik:
+                </h2>
+                <div id="top-podium" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- All Rankings Table -->
+            <div class="mb-12">
+                <h2 class="text-xl font-black text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-list-ol text-blue-600"></i> Tabel Seluruh Peringkat Alternatif
+                </h2>
+                <div class="glass-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse table-custom">
+                            <thead>
+                                <tr>
+                                    <th class="w-16 text-center">Rank</th>
+                                    <th>Nama Tenda</th>
+                                    <th>Harga (C1)</th>
+                                    <th class="text-center">Kapasitas (C2)</th>
+                                    <th class="text-center">Berat (C4)</th>
+                                    <th class="text-center">Waterproof (C3)</th>
+                                    <th class="w-44 text-center">Skor Akhir (C_i)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-tbody">
+                                <!-- Rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPSIS Calculation Details Accordion/Tabs -->
+            <div class="glass-card p-6 mb-8">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-square-root-variable text-indigo-600"></i> Detail Perhitungan Matriks TOPSIS
+                </h2>
+
+                <!-- Tabs header -->
+                <div class="flex border-b border-slate-200 mb-4 overflow-x-auto text-xs sm:text-sm">
+                    <button type="button" id="btn-tab-decision" onclick="switchTab('tab-decision')"
+                        class="py-2.5 px-4 font-bold border-b-2 border-blue-600 text-blue-600 transition">
+                        1. Matriks Keputusan (X)
+                    </button>
+                    <button type="button" id="btn-tab-normalized" onclick="switchTab('tab-normalized')"
+                        class="py-2.5 px-4 font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        2. Matriks Ternormalisasi (R)
+                    </button>
+                    <button type="button" id="btn-tab-weighted" onclick="switchTab('tab-weighted')"
+                        class="py-2.5 px-4 font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        3. Ternormalisasi Terbobot (Y) & Solusi Ideal
+                    </button>
+                    <button type="button" id="btn-tab-topsis" onclick="switchTab('tab-topsis')"
+                        class="py-2.5 px-4 font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition">
+                        4. Jarak D+ D- & Nilai Preferensi (C_i)
+                    </button>
+                </div>
+
+                <!-- Tab 1: Decision Matrix -->
+                <div id="tab-decision" class="tab-content">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Nama Tenda</th>
+                                    <th>C1</th>
+                                    <th>C2</th>
+                                    <th>C3</th>
+                                    <th>C4</th>
+                                    <th>C5</th>
+                                    <th>C6</th>
+                                    <th>C7</th>
+                                    <th>C8</th>
+                                    <th>C9</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-decision-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Normalized Matrix -->
+                <div id="tab-normalized" class="tab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Nama Tenda</th>
+                                    <th>C1</th>
+                                    <th>C2</th>
+                                    <th>C3</th>
+                                    <th>C4</th>
+                                    <th>C5</th>
+                                    <th>C6</th>
+                                    <th>C7</th>
+                                    <th>C8</th>
+                                    <th>C9</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-normalized-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Weighted Matrix & Ideal Solutions -->
+                <div id="tab-weighted" class="tab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Alternatif / Solusi Ideal</th>
+                                    <th>C1 (Cost)</th>
+                                    <th>C2 (Benefit)</th>
+                                    <th>C3 (Benefit)</th>
+                                    <th>C4 (Cost)</th>
+                                    <th>C5 (Benefit)</th>
+                                    <th>C6 (Benefit)</th>
+                                    <th>C7 (Cost)</th>
+                                    <th>C8 (Benefit)</th>
+                                    <th>C9 (Benefit)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-weighted-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 4: TOPSIS Matrix -->
+                <div id="tab-topsis" class="tab-content hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Rank TOPSIS</th>
+                                    <th>Nama Tenda</th>
+                                    <th>Jarak Solusi Positif Ideal (D+)</th>
+                                    <th>Jarak Solusi Negatif Ideal (D-)</th>
+                                    <th class="font-bold text-indigo-600">Nilai Preferensi TOPSIS (C_i)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrix-topsis-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs">
+            <p>© SPK Pemilihan Tenda Camping Dome - Analisis Hasil TOPSIS.</p>
+        </div>
+    </footer>
+
+    <script>
+        const dataset = window.DATASET_TENDA || window.tendaData || (typeof tendaData !== 'undefined' ? tendaData : []);
+        let topsisData = null;
+
+        function initCalculation() {
+            const weights = SPKEngine.getWeightsFromUrl();
+
+            if (!weights) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                document.getElementById('content-area').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('content-area').classList.remove('hidden');
+
+            topsisData = SPKEngine.calculateTOPSIS(dataset, weights);
+
+            renderWeightBadges(weights, topsisData.normalizedWeights);
+            renderPodium(topsisData.results);
+            renderRankingsTable(topsisData.results);
+            renderMatrices(topsisData);
+        }
+
+        function renderWeightBadges(rawWeights, normWeights) {
+            const container = document.getElementById('weight-badges');
+            container.innerHTML = SPKEngine.CRITERIA_CONFIG.map(c => `
+                <span class="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-lg flex items-center gap-1.5">
+                    <span class="font-bold text-slate-300">${c.label}:</span>
+                    <span class="text-blue-400 font-extrabold">${rawWeights[c.key]}</span>
+                    <span class="text-slate-500">(${(normWeights[c.key] * 100).toFixed(1)}%)</span>
+                </span>
+            `).join('');
+        }
+
+        function renderPodium(results) {
+            const container = document.getElementById('top-podium');
+            if (results.length < 3) return;
+
+            const top3 = [results[0], results[1], results[2]];
+            const colors = [
+                { title: 'JUARA 1', bg: 'border-amber-400 bg-amber-50/40', medal: 'rank-1', icon: 'fa-solid fa-crown text-amber-500' },
+                { title: 'JUARA 2', bg: 'border-slate-300 bg-slate-50/40', medal: 'rank-2', icon: 'fa-solid fa-award text-slate-400' },
+                { title: 'JUARA 3', bg: 'border-amber-700/30 bg-amber-900/5', medal: 'rank-3', icon: 'fa-solid fa-medal text-amber-700' }
+            ];
+
+            container.innerHTML = top3.map((res, i) => `
+                <div class="glass-card p-6 border-2 ${colors[i].bg} relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-black tracking-wider bg-white shadow-xs border border-slate-200">
+                                <i class="${colors[i].icon}"></i> ${colors[i].title}
+                            </span>
+                            <span class="rank-badge ${colors[i].medal}">${res.rank}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 line-clamp-2 mb-2">${res.item.nama}</h3>
+                        <div class="text-2xl font-extrabold text-emerald-600 mb-1">${SPKEngine.formatRupiah(res.item.c1_harga)}</div>
+                        <div class="text-xs text-slate-400 mb-4">${SPKEngine.formatRupiah(res.item.harga_min)} — ${SPKEngine.formatRupiah(res.item.harga_max)}</div>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-xs mb-4 text-slate-600">
+                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
+                                <span class="text-slate-400 block">Kapasitas:</span>
+                                <strong class="text-slate-800">${res.item.c2_kapasitas} Orang</strong>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
+                                <span class="text-slate-400 block">Berat:</span>
+                                <strong class="text-slate-800">${res.item.c4_berat} kg</strong>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
+                                <span class="text-slate-400 block">Waterproof:</span>
+                                <strong class="text-slate-800">${res.item.c3_waterproof} mm</strong>
+                            </div>
+                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
+                                <span class="text-slate-400 block">Frame:</span>
+                                <strong class="text-slate-800">${res.item.c9_material_frame === 3 ? 'Alloy' : res.item.c9_material_frame === 2 ? 'Steel' : 'Fiber'}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200/80 flex justify-between items-center">
+                        <span class="text-xs text-slate-500 font-medium">Skor Evaluasi:</span>
+                        <span class="text-lg font-black text-blue-600">${res.scorePercent}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRankingsTable(topsisResults) {
+            const tbody = document.getElementById('ranking-tbody');
+
+            tbody.innerHTML = topsisResults.map(res => {
+                let medalClass = 'rank-other';
+                if (res.rank === 1) medalClass = 'rank-1';
+                else if (res.rank === 2) medalClass = 'rank-2';
+                else if (res.rank === 3) medalClass = 'rank-3';
+
+                return `
+                    <tr class="hover:bg-blue-50/50 transition">
+                        <td class="text-center font-bold">
+                            <span class="rank-badge ${medalClass}">${res.rank}</span>
+                        </td>
+                        <td class="font-bold text-slate-900">${res.item.nama}</td>
+                        <td class="font-semibold text-emerald-700">${SPKEngine.formatRupiah(res.item.c1_harga)}<div class="text-[10px] text-slate-400 font-normal">${SPKEngine.formatRupiah(res.item.harga_min)} — ${SPKEngine.formatRupiah(res.item.harga_max)}</div></td>
+                        <td class="text-center font-bold text-slate-700">${res.item.c2_kapasitas} P</td>
+                        <td class="text-center">${res.item.c4_berat} kg</td>
+                        <td class="text-center">${res.item.c3_waterproof} mm</td>
+                        <td class="align-middle text-center">
+                            <div class="font-extrabold text-blue-600 mb-0.5">${res.score.toFixed(4)}</div>
+                            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                                <div class="bg-blue-600 h-1.5 rounded-full" style="width: ${res.scorePercent}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMatrices(topsis) {
+            // 1. Decision Matrix
+            document.getElementById('matrix-decision-tbody').innerHTML = topsis.decisionMatrix.map(r => `
+                <tr>
+                    <td class="font-bold">${r.nama}</td>
+                    <td>${r.c1_harga}</td>
+                    <td>${r.c2_kapasitas}</td>
+                    <td>${r.c3_waterproof}</td>
+                    <td>${r.c4_berat}</td>
+                    <td>${r.c5_layer}</td>
+                    <td>${r.c7_ukuran}</td>
+                    <td>${r.c8_packing_size}</td>
+                    <td>${r.c9_material_frame}</td>
+                    <td>${r.c12_material_flysheet}</td>
+                </tr>
+            `).join('');
+
+            // 2. Normalized Matrix
+            document.getElementById('matrix-normalized-tbody').innerHTML = topsis.normalizedMatrix.map(r => `
+                <tr>
+                    <td class="font-bold">${r.nama}</td>
+                    <td>${r.c1_harga.toFixed(4)}</td>
+                    <td>${r.c2_kapasitas.toFixed(4)}</td>
+                    <td>${r.c3_waterproof.toFixed(4)}</td>
+                    <td>${r.c4_berat.toFixed(4)}</td>
+                    <td>${r.c5_layer.toFixed(4)}</td>
+                    <td>${r.c7_ukuran.toFixed(4)}</td>
+                    <td>${r.c8_packing_size.toFixed(4)}</td>
+                    <td>${r.c9_material_frame.toFixed(4)}</td>
+                    <td>${r.c12_material_flysheet.toFixed(4)}</td>
+                </tr>
+            `).join('');
+
+            // 3. Weighted Matrix & Ideal Solutions
+            let weightedHTML = topsis.weightedMatrix.map(r => `
+                <tr>
+                    <td class="font-bold">${r.nama}</td>
+                    <td>${r.c1_harga.toFixed(4)}</td>
+                    <td>${r.c2_kapasitas.toFixed(4)}</td>
+                    <td>${r.c3_waterproof.toFixed(4)}</td>
+                    <td>${r.c4_berat.toFixed(4)}</td>
+                    <td>${r.c5_layer.toFixed(4)}</td>
+                    <td>${r.c7_ukuran.toFixed(4)}</td>
+                    <td>${r.c8_packing_size.toFixed(4)}</td>
+                    <td>${r.c9_material_frame.toFixed(4)}</td>
+                    <td>${r.c12_material_flysheet.toFixed(4)}</td>
+                </tr>
+            `).join('');
+
+            // Append Ideal Positive & Negative
+            weightedHTML += `
+                <tr class="bg-emerald-50">
+                    <td class="font-extrabold text-emerald-800">Ideal Positif (A+)</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c1_harga.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c2_kapasitas.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c3_waterproof.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c4_berat.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c5_layer.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c7_ukuran.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c8_packing_size.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c9_material_frame.toFixed(4)}</td>
+                    <td class="font-bold text-emerald-700">${topsis.idealPositive.c12_material_flysheet.toFixed(4)}</td>
+                </tr>
+                <tr class="bg-rose-50">
+                    <td class="font-extrabold text-rose-800">Ideal Negatif (A-)</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c1_harga.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c2_kapasitas.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c3_waterproof.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c4_berat.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c5_layer.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c7_ukuran.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c8_packing_size.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c9_material_frame.toFixed(4)}</td>
+                    <td class="font-bold text-rose-700">${topsis.idealNegative.c12_material_flysheet.toFixed(4)}</td>
+                </tr>
+            `;
+            document.getElementById('matrix-weighted-tbody').innerHTML = weightedHTML;
+
+            // 4. TOPSIS Matrix
+            document.getElementById('matrix-topsis-tbody').innerHTML = topsis.results.map(t => `
+                <tr>
+                    <td class="font-bold text-center">#${t.rank}</td>
+                    <td class="font-bold">${t.item.nama}</td>
+                    <td>${t.dPlus.toFixed(4)}</td>
+                    <td>${t.dMinus.toFixed(4)}</td>
+                    <td class="font-bold text-indigo-600 bg-indigo-50">${t.score.toFixed(4)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const tabs = ['tab-decision', 'tab-normalized', 'tab-weighted', 'tab-topsis'];
+            tabs.forEach(id => {
+                const btn = document.getElementById('btn-' + id);
+                if (id === tabId) {
+                    btn.className = 'py-2.5 px-4 font-bold text-sm border-b-2 border-blue-600 text-blue-600 transition';
+                } else {
+                    btn.className = 'py-2.5 px-4 font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCalculation();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataset Tenda Dome - SPK Pemilihan Tenda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="public/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="public/js/dataset.js"></script>
+    <script src="public/js/spk.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="nav-blur text-white sticky top-0 z-50 shadow-lg border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+                    <i class="fa-solid fa-campground text-lg text-white"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    SPK Tenda Camp
+                </span>
+            </div>
+            <div class="flex space-x-2 sm:space-x-4 font-semibold text-sm">
+                <a href="index.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> <span>Penilaian</span>
+                </a>
+                <a href="dataset.html"
+                    class="px-3 py-2 rounded-lg bg-blue-600 text-white shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> <span>Dataset Tenda</span>
+                </a>
+                <a href="hasil.html"
+                    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> <span>Analisis Hasil</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 py-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Dataset Tenda Camping Dome
+                </h1>
+                <p class="text-slate-500 text-sm mt-1">
+                    Menampilkan total <span id="total-count" class="font-bold text-blue-600">74</span> data alternatif
+                    tenda dengan 9 kriteria utama.
+                </p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row gap-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" onkeyup="filterDataset()" placeholder="Cari nama tenda..."
+                        class="pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-xl text-sm w-full sm:w-64 focus:ring-2 focus:ring-blue-500 outline-none shadow-xs">
+                </div>
+                <select id="capacity-filter" onchange="filterDataset()"
+                    class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none shadow-xs">
+                    <option value="">Semua Kapasitas</option>
+                    <option value="1">1 Orang</option>
+                    <option value="2">2 Orang</option>
+                    <option value="3">3 Orang</option>
+                    <option value="4">4 Orang</option>
+                    <option value="5">5+ Orang</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="glass-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse table-custom">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="w-12 text-center">ID</th>
+                            <th>Nama Tenda</th>
+                            <th>Harga (C1)</th>
+                            <th class="text-center">Kapasitas (C2)</th>
+                            <th class="text-center">Waterproof (C3)</th>
+                            <th class="text-center">Berat (C4)</th>
+                            <th class="text-center">Layer (C5)</th>
+                            <th class="text-center">Ukuran (C6)</th>
+                            <th class="text-center">Packing (C7)</th>
+                            <th class="text-center">Frame (C8)</th>
+                            <th class="text-center">Flysheet (C9)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataset-tbody">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs">
+            <p>© SPK Pemilihan Tenda Camping Dome - Dataset Viewer Local.</p>
+        </div>
+    </footer>
+
+    <script>
+        const dataset = window.DATASET_TENDA || window.tendaData || (typeof tendaData !== 'undefined' ? tendaData : []);
+
+        function renderTable(data) {
+            const tbody = document.getElementById('dataset-tbody');
+            document.getElementById('total-count').innerText = data.length;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-400">Tidak ada tenda yang sesuai pencarian.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr class="hover:bg-blue-50/50 transition">
+                    <td class="text-center font-semibold text-slate-400 text-xs">${item.id}</td>
+                    <td class="font-bold text-slate-900">${item.nama}</td>
+                    <td class="font-semibold text-emerald-700">${SPKEngine.formatRupiah(item.c1_harga)}<div class="text-[10px] text-slate-400 font-normal">${SPKEngine.formatRupiah(item.harga_min)} — ${SPKEngine.formatRupiah(item.harga_max)}</div></td>
+                    <td class="text-center"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-xs">${item.c2_kapasitas} P</span></td>
+                    <td class="text-center font-medium">${item.c3_waterproof} mm</td>
+                    <td class="text-center font-medium">${item.c4_berat} kg</td>
+                    <td class="text-center">${item.c5_layer === 2 ? '<span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs font-semibold">Double</span>' : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs">Single</span>'}</td>
+                    <td class="text-center">${item.c7_ukuran} m²</td>
+                    <td class="text-center font-medium">${item.c8_packing_size} cm</td>
+                    <td class="text-center">${item.c9_material_frame === 3 ? '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-bold">Alloy</span>' : item.c9_material_frame === 2 ? '<span class="px-2 py-0.5 bg-sky-100 text-sky-700 rounded text-xs font-semibold">Steel</span>' : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs">Fiber</span>'}</td>
+                    <td class="text-center"><span class="px-2 py-0.5 bg-cyan-100 text-cyan-800 rounded text-xs font-medium">Skor ${item.c12_material_flysheet}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function filterDataset() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const capacity = document.getElementById('capacity-filter').value;
+
+            const filtered = dataset.filter(item => {
+                const matchName = item.nama.toLowerCase().includes(query);
+                let matchCap = true;
+                if (capacity === '5') {
+                    matchCap = item.c2_kapasitas >= 5;
+                } else if (capacity !== '') {
+                    matchCap = item.c2_kapasitas === parseInt(capacity);
+                }
+                return matchName && matchCap;
+            });
+
+            renderTable(filtered);
+        }
+
+        // Initial Render
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable(dataset);
+        });
+    </script>
+</body>
+
+</html>
